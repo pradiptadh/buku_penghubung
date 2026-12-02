@@ -167,6 +167,47 @@ class AbsenceAdvanceTest extends TestCase
     }
 
     /**
+     * Ortu sempat menekan "Saya tidak tahu" (DARURAT) saat alarm salah
+     * tekan A menyala, lalu sadar anak sakit dan melapor lewat tab
+     * Kehadiran: status Alpa terganti DAN eskalasi darurat terselesaikan.
+     */
+    public function test_todays_report_resolves_pending_darurat_escalation(): void
+    {
+        $mama = User::where('email', 'mama.maya@sekolah.test')->firstOrFail();
+        $child = $mama->child();
+
+        Attendance::updateOrCreate(
+            ['student_id' => $child->id, 'date' => today()],
+            ['status' => 'A'],
+        );
+        $alert = SafetyAlert::create([
+            'student_id' => $child->id,
+            'date' => today(),
+            'alarm_at' => now()->subMinutes(10),
+            'ack_type' => 'darurat',
+            'ack_at' => now()->subMinutes(8),
+            'ack_by' => $mama->id,
+        ]);
+
+        $this->actingAs($mama)
+            ->post(route('ortu.absence'), [
+                'type' => 'S',
+                'note' => 'Ternyata demam, istirahat di rumah',
+                'date' => today()->toDateString(),
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('toast', 'Kehadiran diperbarui menjadi Sakit · alarm dimatikan');
+
+        $this->assertSame('S', Attendance::whereDate('date', today())
+            ->where('student_id', $child->id)->value('status'));
+
+        $fresh = $alert->fresh();
+        $this->assertSame('aman', $fresh->ack_type);
+        $this->assertSame('S', $fresh->ack_reason);
+        $this->assertSame('Ternyata demam, istirahat di rumah', $fresh->ack_note);
+    }
+
+    /**
      * Status selain Alpa (mis. Hadir) tidak ditimpa laporan ortu —
      * penimpaan hanya berlaku untuk kesalahan tekan "A".
      */

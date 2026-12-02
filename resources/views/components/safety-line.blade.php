@@ -1,6 +1,7 @@
 @props(['alert'])
 @php
     $reasons = ['S' => 'Sakit', 'I' => 'Izin', 'T' => 'Terlambat, sedang menuju sekolah'];
+    $reasonText = $reasons[$alert?->ack_reason] ?? null;
 @endphp
 @if ($alert && $alert->ack_at === null)
     <span class="small" style="color:var(--red);font-weight:800">
@@ -12,6 +13,6 @@
     </span>
 @elseif ($alert)
     <span class="small" style="color:#256b41;font-weight:700">
-        {{ $alert->ackBy?->name }} ({{ App\Support\Tgl::jam($alert->ack_at) }}): anak aman — {{ $reasons[$alert->ack_reason] ?? '' }}@if ($alert->ack_note) · {{ $alert->ack_note }} @endif
+        {{ $alert->ackBy?->name }} ({{ App\Support\Tgl::jam($alert->ack_at) }}): anak aman{{ $reasonText ? ' — '.$reasonText : '' }}@if ($alert->ack_note) · {{ $alert->ack_note }} @endif
     </span>
 @endif

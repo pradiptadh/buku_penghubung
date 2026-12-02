@@ -52,6 +52,7 @@ class AttendanceController extends Controller
         $this->authorizeStudent($student);
 
         $row = Attendance::whereDate('date', today())->where('student_id', $student->id)->first();
+        $wasAlpa = $row?->status === 'A';
 
         if ($row && $row->status === $data['status']) {
             $row->delete();
@@ -60,6 +61,21 @@ class AttendanceController extends Controller
                 ['student_id' => $student->id, 'date' => today()],
                 ['status' => $data['status']],
             );
+
+            // Salah tekan A diperbaiki guru: eskalasi DARURAT yang masih
+            // menggantung ikut diselesaikan (anak dikonfirmasi bukan hilang).
+            if ($wasAlpa && $data['status'] !== 'A') {
+                SafetyAlert::whereDate('date', today())
+                    ->where('student_id', $student->id)
+                    ->where('ack_type', 'darurat')
+                    ->update([
+                        'ack_type' => 'aman',
+                        'ack_reason' => in_array($data['status'], ['S', 'I'], true) ? $data['status'] : null,
+                        'ack_note' => 'Status kehadiran diperbaiki oleh guru (sebelumnya tercatat Alpa)',
+                        'ack_by' => $request->user()->id,
+                        'ack_at' => now(),
+                    ]);
+            }
         }
 
         return back();

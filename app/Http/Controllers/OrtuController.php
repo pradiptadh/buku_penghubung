@@ -186,7 +186,8 @@ class OrtuController extends Controller
             : 'Laporan '.Tgl::panjang($date).' terkirim ke guru — sampai jumpa saat anak kembali';
 
         // Salah tekan "A" oleh guru: laporan ortu untuk HARI INI menggantikan
-        // status Alpa (paritas safeOk) dan mematikan alarm yang masih aktif.
+        // status Alpa (paritas safeOk) dan menyelesaikan alarm — termasuk
+        // eskalasi DARURAT ("tidak tahu keberadaan anak") yang belum selesai.
         if ($date->isToday()) {
             $current = Attendance::whereDate('date', today())->where('student_id', $child->id)->first();
 
@@ -194,7 +195,9 @@ class OrtuController extends Controller
                 $current->update(['status' => $data['type']]);
 
                 $alert = SafetyAlert::whereDate('date', today())
-                    ->where('student_id', $child->id)->whereNull('ack_at')->first();
+                    ->where('student_id', $child->id)
+                    ->where(fn ($q) => $q->whereNull('ack_at')->orWhere('ack_type', 'darurat'))
+                    ->first();
 
                 if ($alert) {
                     $alert->update([
