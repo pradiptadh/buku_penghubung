@@ -13,7 +13,9 @@ COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 # Virtual host Apache: document root ke public/ + .htaccess Laravel diizinkan
 COPY docker/000-default.conf /etc/apache2/sites-available/000-default.conf
-RUN a2enmod rewrite
+RUN a2enmod rewrite \
+    && echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf \
+    && a2enconf servername
 
 WORKDIR /var/www
 
