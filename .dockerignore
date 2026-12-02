@@ -4,6 +4,7 @@ node_modules
 vendor
 .DS_Store
 docker-compose.yml
+docker-compose.local.yml
 .env
 tests
 storage/logs/*.log

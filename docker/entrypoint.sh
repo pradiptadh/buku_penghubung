@@ -11,16 +11,32 @@ fi
 # Pastikan direktori runtime ada dan bisa ditulis
 mkdir -p storage/framework/{cache/data,sessions,testing,views} storage/logs storage/app/public bootstrap/cache
 
-echo "Menunggu MySQL di ${DB_HOST:-mysql}:${DB_PORT:-3306}..."
-until php -r '
+# Cek koneksi MySQL — pesan error asli ditampilkan kalau gagal,
+# supaya jelas penyebabnya (kredensial / nama database / host)
+DB_WAIT='
 $h = getenv("DB_HOST") ?: "mysql";
 $p = getenv("DB_PORT") ?: "3306";
 $d = getenv("DB_DATABASE") ?: "buku_penghubung";
 $u = getenv("DB_USERNAME") ?: "buku";
 $w = getenv("DB_PASSWORD") ?: "secret";
-new PDO("mysql:host=$h;port=$p;dbname=$d", $u, $w);
-' >/dev/null 2>&1; do
-    echo "  MySQL belum siap, coba lagi 2 detik..."
+try {
+    new PDO("mysql:host=$h;port=$p;dbname=$d", $u, $w);
+    echo "OK";
+} catch (Throwable $e) {
+    fwrite(STDERR, $e->getMessage());
+    exit(1);
+}
+'
+
+echo "Menunggu MySQL di ${DB_HOST:-mysql}:${DB_PORT:-3306}, database ${DB_DATABASE:-buku_penghubung}..."
+ATTEMPT=0
+until php -r "$DB_WAIT" >/dev/null 2>/tmp/db-wait.err; do
+    ATTEMPT=$((ATTEMPT + 1))
+    REASON=$(head -c 160 /tmp/db-wait.err 2>/dev/null)
+    echo "  [${ATTEMPT}] MySQL belum siap: ${REASON:-tidak terjangkau}"
+    if [ "$ATTEMPT" = "1" ]; then
+        echo "      Artinya: Access denied = user/password salah · Unknown database = nama DB salah · Connection refused = host salah"
+    fi
     sleep 2
 done
 echo "MySQL siap."
