@@ -4,6 +4,8 @@ node_modules
 vendor
 .DS_Store
 docker-compose.yml
+.env
+tests
 storage/logs/*.log
 storage/framework/cache/data/*
 storage/framework/sessions/*
