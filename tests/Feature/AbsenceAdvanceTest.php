@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\AbsenceReport;
+use App\Models\Attendance;
+use App\Models\SafetyAlert;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -122,6 +124,77 @@ class AbsenceAdvanceTest extends TestCase
             'date' => today()->addDays(4),
             'type' => 'S',
             'note' => 'Versi revisi',
+        ]);
+    }
+
+    /**
+     * Guru tidak sengaja menekan "A" (alarm aktif) → ortu melapor Sakit/Izin
+     * lewat tab Kehadiran untuk hari ini: status Alpa TERGANTI dan alarm mati.
+     */
+    public function test_todays_report_replaces_accidental_alpa_and_resolves_alarm(): void
+    {
+        $mama = User::where('email', 'mama.maya@sekolah.test')->firstOrFail();
+        $child = $mama->child();
+
+        // Simulasi salah tekan: guru mencatat A + alarm aktif.
+        Attendance::updateOrCreate(
+            ['student_id' => $child->id, 'date' => today()],
+            ['status' => 'A'],
+        );
+        $alert = SafetyAlert::create([
+            'student_id' => $child->id,
+            'date' => today(),
+            'alarm_at' => now(),
+        ]);
+
+        $this->actingAs($mama)
+            ->post(route('ortu.absence'), [
+                'type' => 'S',
+                'note' => 'Demam, istirahat di rumah',
+                'date' => today()->toDateString(),
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('toast', 'Kehadiran diperbarui menjadi Sakit · alarm dimatikan');
+
+        $this->assertSame('S', Attendance::whereDate('date', today())
+            ->where('student_id', $child->id)->value('status'));
+
+        $fresh = $alert->fresh();
+        $this->assertNotNull($fresh->ack_at);
+        $this->assertSame('aman', $fresh->ack_type);
+        $this->assertSame('S', $fresh->ack_reason);
+        $this->assertSame('Demam, istirahat di rumah', $fresh->ack_note);
+    }
+
+    /**
+     * Status selain Alpa (mis. Hadir) tidak ditimpa laporan ortu —
+     * penimpaan hanya berlaku untuk kesalahan tekan "A".
+     */
+    public function test_todays_report_does_not_override_non_alpa_status(): void
+    {
+        $mama = User::where('email', 'mama.maya@sekolah.test')->firstOrFail();
+        $child = $mama->child();
+
+        Attendance::updateOrCreate(
+            ['student_id' => $child->id, 'date' => today()],
+            ['status' => 'H'],
+        );
+
+        $this->actingAs($mama)
+            ->post(route('ortu.absence'), [
+                'type' => 'I',
+                'note' => 'Pergi ke dokter gigi',
+                'date' => today()->toDateString(),
+            ])
+            ->assertRedirect();
+
+        // Status kehadiran tetap milik guru; hanya laporan yang tercatat.
+        $this->assertSame('H', Attendance::whereDate('date', today())
+            ->where('student_id', $child->id)->value('status'));
+        $this->assertDatabaseHas('absence_reports', [
+            'student_id' => $child->id,
+            'date' => today(),
+            'type' => 'I',
         ]);
     }
 
