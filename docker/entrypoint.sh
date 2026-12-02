@@ -1,6 +1,10 @@
 #!/bin/sh
 set -e
 
+# File yang dibuat runtime boleh ditulis root maupun www-data
+# (terminal panel menjalankan artisan sebagai root, Apache sebagai www-data).
+umask 0002
+
 # Siapkan .env bila belum ada (fresh clone): salin contoh + buat APP_KEY
 if [ ! -f .env ]; then
     cp .env.example .env
@@ -10,6 +14,14 @@ fi
 
 # Pastikan direktori runtime ada dan bisa ditulis
 mkdir -p storage/framework/{cache/data,sessions,testing,views} storage/logs storage/app/public/posts bootstrap/cache
+
+# KRITIKAL: file log dibuat sejak awal dan dimiliki www-data. Tanpa ini,
+# perintah artisan pertama yang dijalankan root (mis. lewat terminal panel)
+# membuat laravel.log milik root:root → Apache tidak bisa menulis →
+# semua request yang mencatat log meledak "Permission denied".
+touch storage/logs/laravel.log
+chown -R www-data:www-data storage bootstrap/cache
+chmod -R u+rwX,g+rwX storage bootstrap/cache
 
 # Symlink public/storage agar foto yang diunggah bisa dilayani lewat /storage/...
 php artisan storage:link >/dev/null 2>&1 || true
@@ -57,7 +69,7 @@ if [ "${INIT_DB:-true}" = "true" ]; then
     fi
 fi
 
-# File yang dibuat oleh migrasi (root) harus bisa ditulis oleh Apache (www-data)
+# File baru yang dibuat migrasi (sebagai root) dikembalikan ke www-data
 chown -R www-data:www-data storage bootstrap/cache
 
 exec "$@"
