@@ -11,12 +11,12 @@ services:
     environment:
       # Menimpa nilai di .env (variabel lingkungan selalu menang atas .env)
       DB_CONNECTION: mysql
-      DB_HOST: mysql
+      DB_HOST: saas_buku_penghubung_sql
       DB_PORT: "3306"
-      DB_DATABASE: buku_penghubung
+      DB_DATABASE: saas_buku_penghubung_sql
       DB_USERNAME: buku
       DB_PASSWORD: secret
-      APP_ENV: local      # PRODUCTION: ganti ke production
+      APP_ENV: PRODUCTION      # PRODUCTION: ganti ke production
       APP_DEBUG: "true"   # PRODUCTION: ganti ke "false"
       QUEUE_CONNECTION: sync
       INIT_DB: "true"
@@ -36,9 +36,9 @@ services:
     command: ["php", "artisan", "schedule:work"]
     environment:
       DB_CONNECTION: mysql
-      DB_HOST: mysql
+      DB_HOST: saas_buku_penghubung_sql
       DB_PORT: "3306"
-      DB_DATABASE: buku_penghubung
+      DB_DATABASE: saas_buku_penghubung_sql
       DB_USERNAME: buku
       DB_PASSWORD: secret
       APP_ENV: local
@@ -54,7 +54,7 @@ services:
   mysql:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: buku_penghubung
+      MYSQL_DATABASE: saas_buku_penghubung_sql
       MYSQL_USER: buku
       MYSQL_PASSWORD: secret
       MYSQL_ROOT_PASSWORD: rootsecret
