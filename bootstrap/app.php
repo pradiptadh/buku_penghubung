@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);
+
+        // Balik proxy EasyPanel/Traefik: tanpa ini Laravel mengira request
+        // HTTP polos, sehingga asset/rute dibuat "http://" di halaman yang
+        // sebenarnya HTTPS → browser memblokir CSS/JS (mixed content).
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

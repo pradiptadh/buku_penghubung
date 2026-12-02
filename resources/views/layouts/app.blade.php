@@ -7,7 +7,7 @@
 <title>@yield('title', 'Buku Penghubung Digital')</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}">
+<link rel="stylesheet" href="/css/app.css">
 </head>
 <body data-poll-url="{{ route('poll') }}">
 <div id="app" class="role-{{ auth()->user()->role }}">
@@ -42,6 +42,6 @@
   @endif
 </div>
 <div id="toast" role="status" aria-live="polite">{{ session('toast') }}</div>
-<script src="{{ asset('js/app.js') }}"></script>
+<script src="/js/app.js"></script>
 </body>
 </html>
