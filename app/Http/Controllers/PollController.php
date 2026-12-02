@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Pickup;
 use App\Models\SafetyAlert;
+use App\Models\ScheduleProgress;
+use App\Models\ScheduleSlot;
 use App\Models\User;
 use App\Support\Shell;
 use Illuminate\Http\JsonResponse;
@@ -54,6 +56,12 @@ class PollController extends Controller
                 $parts[] = $pickup?->updated_at?->timestamp.'|'.$pickup?->status.'|'.(int) $pickup?->otw.'|'.$pickup?->reminded_at?->timestamp;
                 $alert = SafetyAlert::whereDate('date', today())->where('student_id', $child->id)->first();
                 $parts[] = $alert?->updated_at?->timestamp.'|'.$alert?->ack_type;
+
+                // checklist kegiatan hari ini — reload saat guru menandai
+                $slotIds = ScheduleSlot::where('class_id', $child->class_id)
+                    ->where('day', today()->isWeekday() ? today()->dayOfWeekIso : 1)->pluck('id');
+                $parts[] = 'sched:'.ScheduleProgress::whereDate('date', today())
+                    ->whereIn('schedule_slot_id', $slotIds)->count();
             }
         }
 

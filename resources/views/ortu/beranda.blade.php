@@ -104,6 +104,26 @@
     </div>
   </div>
 
+  {{-- ===== progres kegiatan hari ini (checklist guru) ===== --}}
+  @if ($jadwalHariIni->isNotEmpty())
+    <div class="sec"><h3>Kegiatan hari ini</h3><span>{{ $jadwalDone }}/{{ $jadwalHariIni->count() }} selesai</span></div>
+    <div class="card">
+      @if ($berjalan)
+        <div>Sedang berjalan: <b>{{ $berjalan->activity }}</b>
+          <span class="small muted">(mulai {{ App\Support\Tgl::jamLabel($berjalan->start_time) }})</span></div>
+      @elseif ($jadwalDone === $jadwalHariIni->count())
+        <span class="tag ok">✓ Semua kegiatan hari ini sudah selesai</span>
+      @elseif ($berikutnya)
+        <div>Berikutnya pukul {{ App\Support\Tgl::jamLabel($berikutnya->start_time) }}:
+          <b>{{ $berikutnya->activity }}</b></div>
+      @endif
+      <div class="bar" style="margin-top:10px">
+        <i style="width:{{ (int) round($jadwalDone / $jadwalHariIni->count() * 100) }}%"></i>
+      </div>
+      <a class="mini" href="{{ route('ortu.jadwal') }}" style="padding:8px 0 0">Lihat jadwal lengkap</a>
+    </div>
+  @endif
+
   {{-- ===== wajib dibaca ===== --}}
   @if ($wajib->isNotEmpty())
     <div class="sec"><h3>Wajib dibaca</h3><span>{{ $wajib->count() }} catatan pribadi</span></div>

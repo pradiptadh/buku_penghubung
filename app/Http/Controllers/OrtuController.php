@@ -7,10 +7,14 @@ use App\Models\Attendance;
 use App\Models\Pickup;
 use App\Models\Post;
 use App\Models\SafetyAlert;
+use App\Models\ScheduleProgress;
+use App\Models\ScheduleSlot;
+use App\Models\Student;
 use App\Services\MetricsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class OrtuController extends Controller
 {
@@ -38,6 +42,9 @@ class OrtuController extends Controller
             ->massal()->whereDate('created_at', today())
             ->orderByDesc('created_at')->get();
 
+        // Progres kegiatan hari ini (checklist guru, gaya EdLink)
+        [$jadwalHariIni, $jadwalDone, $berjalan, $berikutnya] = $this->scheduleToday($child);
+
         // Paritas prototipe: beranda hanya menandai info hari ini sebagai dilihat
         PostController::markSeen($child, true);
 
@@ -49,7 +56,50 @@ class OrtuController extends Controller
             'hadir' => $hadir,
             'wajib' => $wajib,
             'infoHariIni' => $infoHariIni,
+            'jadwalHariIni' => $jadwalHariIni,
+            'jadwalDone' => $jadwalDone,
+            'berjalan' => $berjalan,
+            'berikutnya' => $berikutnya,
         ]);
+    }
+
+    /**
+     * Kegiatan hari ini untuk kartu progres di beranda.
+     *
+     * @return array{0: Collection<int, ScheduleSlot>, 1: int, 2: ?ScheduleSlot, 3: ?ScheduleSlot}
+     */
+    private function scheduleToday(Student $child): array
+    {
+        if (! today()->isWeekday()) {
+            return [collect(), 0, null, null];
+        }
+
+        $slots = ScheduleSlot::where('class_id', $child->class_id)
+            ->where('day', today()->dayOfWeekIso)->orderBy('start_time')->get();
+
+        if ($slots->isEmpty()) {
+            return [$slots, 0, null, null];
+        }
+
+        $selesaiIds = ScheduleProgress::whereDate('date', today())
+            ->whereIn('schedule_slot_id', $slots->pluck('id'))
+            ->get()->keyBy('schedule_slot_id');
+
+        $berjalan = null;
+        $berikutnya = null;
+        $now = now()->format('H:i:s');
+        foreach ($slots as $slot) {
+            if ($selesaiIds->has($slot->id)) {
+                continue;
+            }
+            if ($slot->start_time <= $now) {
+                $berjalan = $slot;
+            } elseif ($berikutnya === null) {
+                $berikutnya = $slot;
+            }
+        }
+
+        return [$slots, $selesaiIds->count(), $berjalan, $berikutnya];
     }
 
     /**

@@ -76,7 +76,7 @@
         img.alt = f.name;
         wrap.appendChild(img);
       });
-      if (photoInput.files.length > 6) {
+      if (photoInput.files.length > 6 && hint) {
         hint.textContent = 'Maksimal 6 foto — silakan pilih ulang dengan jumlah yang lebih sedikit.';
         hint.style.color = 'var(--red)';
         hint.style.fontWeight = '800';

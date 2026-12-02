@@ -179,6 +179,13 @@ label.f{display:block;font-weight:700;font-size:13px;margin:10px 0 4px;color:var
 .lightbox{position:fixed;inset:0;background:rgba(20,25,28,.88);display:flex;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
 .lightbox img{max-width:94vw;max-height:88vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 
+/* schedule progress checklist */
+.sched.withcheck{grid-template-columns:86px 1fr 46px;align-items:center}
+.chk{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:#fff;color:#C9BFAA;font-weight:800;font-size:15px;line-height:1}
+.chk.on{background:var(--green);border-color:var(--green);color:#fff}
+.sched .doneact{color:var(--muted)}
+.tag.run{background:var(--orange-soft);color:#a64a17}
+
 /* file upload */
 input[type=file]{width:100%;background:#fff;border:1.5px dashed var(--line);border-radius:12px;padding:9px 10px;font-size:13.5px}
 input[type=file]::file-selector-button{background:var(--accent-soft);color:var(--accent);border:0;border-radius:9px;padding:6px 12px;font-weight:800;margin-right:10px;cursor:pointer}

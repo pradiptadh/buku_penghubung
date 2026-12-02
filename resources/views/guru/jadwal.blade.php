@@ -6,9 +6,13 @@
   @php
       $pulang = $slots->isNotEmpty() ? $slots->last()->jamLabel() : '–';
       $todayDow = today()->isWeekday() ? today()->dayOfWeekIso : 1;
+      $doneCount = $progress->count();
+      $total = $slots->count();
   @endphp
 
-  <div class="sec"><h3>Jadwal {{ $class->name }}</h3><span>Pulang {{ $pulang }}</span></div>
+  <div class="sec"><h3>Jadwal {{ $class->name }}</h3>
+    <span>Pulang {{ $pulang }}{{ $isToday && $total > 0 ? ' · Selesai '.$doneCount.'/'.$total : '' }}</span>
+  </div>
 
   <div class="chips">
     @for ($d = 1; $d <= 5; $d++)
@@ -60,12 +64,45 @@
       </form>
     </div>
   @else
+    @if ($isToday && $total > 0)
+      <div class="small muted" style="margin:0 4px 8px">
+        Ketuk ✓ saat kegiatan selesai — orang tua langsung melihat progresnya.
+        Selesai <b>{{ $doneCount }}</b> dari {{ $total }} kegiatan.
+      </div>
+      <div class="bar" style="margin:0 0 10px"><i style="width:{{ (int) round($doneCount / $total * 100) }}%"></i></div>
+
+      @if ($doneCount < $total)
+        <form method="POST" action="{{ route('guru.jadwal.progressAll') }}">
+          @csrf
+          <button class="btn ghost full" type="submit" style="margin-bottom:12px">
+            Kelas selesai — tandai semua kegiatan selesai ({{ $total - $doneCount }})
+          </button>
+        </form>
+      @endif
+    @endif
+
     <div class="card">
       @if ($slots->isNotEmpty())
-        <div class="sched">
+        <div class="sched {{ $isToday ? 'withcheck' : '' }}">
           @foreach ($slots as $slot)
+            @php $done = $progress->get($slot->id); @endphp
             <div class="t">{{ $slot->jamLabel() }}</div>
-            <div>{{ $slot->activity }}</div>
+            <div class="{{ $done ? 'doneact' : '' }}">
+              {{ $slot->activity }}
+              @if ($done)
+                <span class="tag ok">✓ {{ App\Support\Tgl::jam($done->marked_at) }}</span>
+              @endif
+            </div>
+            @if ($isToday)
+              <div>
+                <form method="POST" action="{{ route('guru.jadwal.progress', $slot) }}">
+                  @csrf
+                  <button class="chk {{ $done ? 'on' : '' }}" type="submit"
+                          aria-label="{{ $done ? 'Batal tandai selesai' : 'Tandai selesai' }}"
+                          title="{{ $done ? 'Batal tandai selesai' : 'Tandai selesai' }}">✓</button>
+                </form>
+              </div>
+            @endif
           @endforeach
         </div>
       @else

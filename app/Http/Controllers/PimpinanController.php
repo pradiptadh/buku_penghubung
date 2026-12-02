@@ -6,6 +6,7 @@ use App\Models\ClassRoom;
 use App\Models\Pickup;
 use App\Models\Post;
 use App\Models\SafetyAlert;
+use App\Models\ScheduleProgress;
 use App\Services\MetricsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class PimpinanController extends Controller
 
         $tot = ['H' => 0, 'total' => 0];
         $perClass = [];
+        $todayDow = today()->isWeekday() ? today()->dayOfWeekIso : 1;
 
         foreach ($classes as $class) {
             $summary = MetricsService::attendanceSummary($class->id, today()->toDateString());
@@ -30,6 +32,8 @@ class PimpinanController extends Controller
             $studentIds = $class->students->pluck('id');
             $pickups = Pickup::whereDate('date', today())->whereIn('student_id', $studentIds)->get();
 
+            $slotIds = $class->schedule->where('day', $todayDow)->pluck('id');
+
             $perClass[] = [
                 'class' => $class,
                 'summary' => $summary,
@@ -37,6 +41,9 @@ class PimpinanController extends Controller
                 'dijemput' => $pickups->where('status', 'dijemput')->count(),
                 'menunggu' => $pickups->where('status', 'siap'),
                 'terlambat' => $pickups->where('status', 'siap')->filter(fn ($p) => $p->reminded_at !== null)->count(),
+                'jadwalDone' => ScheduleProgress::whereDate('date', today())
+                    ->whereIn('schedule_slot_id', $slotIds)->count(),
+                'jadwalTotal' => $slotIds->count(),
             ];
         }
 

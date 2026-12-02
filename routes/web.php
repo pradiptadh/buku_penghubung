@@ -41,6 +41,10 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->group(function () {
     Route::get('/info', [PostController::class, 'indexForTeacher'])->name('guru.info');
     Route::get('/info/buat', [PostController::class, 'create'])->name('guru.info.create');
     Route::post('/info', [PostController::class, 'store'])->name('guru.info.store');
+    Route::get('/info/{post}/edit', [PostController::class, 'edit'])->name('guru.info.edit');
+    Route::match(['put', 'patch'], '/info/{post}', [PostController::class, 'update'])->name('guru.info.update');
+    Route::delete('/info/{post}', [PostController::class, 'destroy'])->name('guru.info.destroy');
+    Route::delete('/info/foto/{photo}', [PostController::class, 'destroyPhoto'])->name('guru.info.photo.destroy');
 
     Route::get('/jemput', [PickupController::class, 'indexForTeacher'])->name('guru.jemput');
     Route::post('/jemput/remind-setting', [PickupController::class, 'saveRemindSetting'])->name('guru.jemput.remind');
@@ -50,6 +54,8 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->group(function () {
     Route::post('/jemput/{student}', [PickupController::class, 'update'])->name('guru.jemput.update');
 
     Route::get('/jadwal', [ScheduleController::class, 'indexForTeacher'])->name('guru.jadwal');
+    Route::post('/jadwal/progress/{slot}', [ScheduleController::class, 'toggleProgress'])->name('guru.jadwal.progress');
+    Route::post('/jadwal/progress-semua', [ScheduleController::class, 'progressAll'])->name('guru.jadwal.progressAll');
     Route::post('/jadwal/{day}', [ScheduleController::class, 'store'])->whereNumber('day')->name('guru.jadwal.store');
 });
 

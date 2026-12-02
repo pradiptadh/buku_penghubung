@@ -11,6 +11,7 @@ use App\Models\Teacher;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class PostController extends Controller
@@ -90,6 +91,96 @@ class PostController extends Controller
             : 'Terkirim — menunggu tanda baca orang tua';
 
         return redirect()->route('guru.info')->with('toast', $toast);
+    }
+
+    /**
+     * Form edit info milik kelas guru ini.
+     */
+    public function edit(Post $post): View
+    {
+        $class = $this->myClass();
+        abort_unless($post->class_id === $class->id, 404);
+
+        $post->load(['photos', 'target']);
+
+        return view('guru.info-edit', ['post' => $post, 'class' => $class]);
+    }
+
+    /**
+     * Simpan perubahan info. Mengubah isi catatan pribadi menghapus
+     * tanda baca orang tua — mereka diminta membaca ulang.
+     */
+    public function update(Request $request, Post $post): RedirectResponse
+    {
+        $teacher = Teacher::where('user_id', auth()->id())->firstOrFail();
+        abort_unless($post->class_id === $teacher->class_id, 404);
+        $studentIds = $teacher->class->students->pluck('id')->all();
+
+        $data = $request->validate([
+            'target' => ['required', Rule::in(array_merge(['all'], $studentIds))],
+            'periode' => ['required', 'in:'.implode(',', self::PERIODE)],
+            'kategori' => ['required', 'in:'.implode(',', self::KATEGORI)],
+            'judul' => ['required', 'string', 'max:80'],
+            'isi' => ['required', 'string'],
+            'photos' => ['nullable', 'array'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $kept = $post->photos->count();
+        $new = count($request->file('photos', []));
+        if ($kept + $new > 6) {
+            return back()->withErrors([
+                'photos' => "Maksimal 6 foto per info — saat ini sudah ada {$kept} foto.",
+            ]);
+        }
+
+        $post->update([
+            'periode' => $data['periode'],
+            'kategori' => $data['kategori'],
+            'judul' => $data['judul'],
+            'isi' => $data['isi'],
+            'target_student_id' => $data['target'] === 'all' ? null : $data['target'],
+            'signed_by' => null,
+            'signed_at' => null,
+        ]);
+
+        foreach (array_values($request->file('photos', [])) as $i => $file) {
+            PostPhoto::create([
+                'post_id' => $post->id,
+                'path' => $file->store('posts', 'public'),
+                'position' => $kept + $i,
+            ]);
+        }
+
+        return redirect()->route('guru.info')->with('toast', 'Info diperbarui');
+    }
+
+    /**
+     * Hapus info beserta foto-fotonya.
+     */
+    public function destroy(Post $post): RedirectResponse
+    {
+        $teacher = Teacher::where('user_id', auth()->id())->firstOrFail();
+        abort_unless($post->class_id === $teacher->class_id, 404);
+
+        $post->photos->each(fn (PostPhoto $photo) => Storage::disk('public')->delete($photo->path));
+        $post->delete();
+
+        return redirect()->route('guru.info')->with('toast', 'Info dihapus');
+    }
+
+    /**
+     * Hapus satu foto lampiran (info tetap ada).
+     */
+    public function destroyPhoto(PostPhoto $photo): RedirectResponse
+    {
+        $teacher = Teacher::where('user_id', auth()->id())->firstOrFail();
+        abort_unless($photo->post->class_id === $teacher->class_id, 404);
+
+        Storage::disk('public')->delete($photo->path);
+        $photo->delete();
+
+        return back()->with('toast', 'Foto dihapus');
     }
 
     /**

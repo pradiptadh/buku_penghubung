@@ -57,6 +57,7 @@
           @if ($row['terlambat'] > 0) <span class="tag wait">{{ $row['terlambat'] }} terlambat</span> @endif
         </span>
         <span>Catatan pribadi ditandatangani: <b>{{ $m['signed'] }}/{{ $m['ind'] }}</b></span>
+        <span>Jadwal selesai: <b>{{ $row['jadwalDone'] }}/{{ $row['jadwalTotal'] }}</b></span>
       </div>
       <div class="small muted" style="margin-top:8px">Info massal dibaca {{ $m['read'] }}% orang tua</div>
       <div class="bar"><i style="width:{{ $m['read'] }}%"></i></div>

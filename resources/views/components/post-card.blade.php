@@ -69,4 +69,16 @@
             <div class="bar"><i style="width:{{ $persen }}%"></i></div>
         @endif
     @endif
+
+    @if ($ctx === 'guru')
+        <div style="display:flex;gap:10px;margin-top:10px">
+            <a class="mini" href="{{ route('guru.info.edit', $post) }}">Edit</a>
+            <form method="POST" action="{{ route('guru.info.destroy', $post) }}"
+                  onsubmit="return confirm('Hapus info ini? Foto ikut terhapus.')">
+                @csrf
+                @method('DELETE')
+                <button class="mini" type="submit" style="color:var(--red)">Hapus</button>
+            </form>
+        </div>
+    @endif
 </article>

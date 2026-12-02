@@ -11,6 +11,7 @@ use App\Models\PostPhoto;
 use App\Models\PostView;
 use App\Models\Rating;
 use App\Models\SafetyAlert;
+use App\Models\ScheduleProgress;
 use App\Models\ScheduleSlot;
 use App\Models\Setting;
 use App\Models\Student;
@@ -168,6 +169,23 @@ class DatabaseSeeder extends Seeder
                     'status' => 'siap',
                     'ready_at' => now()->subMinutes(22),
                     'reminded_at' => now()->subMinutes(7),
+                ]);
+            }
+        }
+
+        /* ---------- progres kegiatan hari ini (checklist guru, gaya EdLink) ---------- */
+        $todayDow = today()->isWeekday() ? today()->dayOfWeekIso : 1;
+        foreach (['pg' => 2, 'k1' => 3, 'k2' => 6] as $slug => $jumlah) {
+            $slots = ScheduleSlot::where('class_id', $classIds[$slug])
+                ->where('day', $todayDow)->orderBy('start_time')->limit($jumlah)->get();
+            $guruId = (int) Teacher::where('class_id', $classIds[$slug])->value('user_id');
+            foreach ($slots as $slot) {
+                $selesai = today()->setTimeFromTimeString(substr((string) $slot->start_time, 0, 5))->addMinutes(25);
+                ScheduleProgress::create([
+                    'schedule_slot_id' => $slot->id,
+                    'date' => today(),
+                    'marked_by' => $guruId,
+                    'marked_at' => $selesai->isPast() ? $selesai : now(),
                 ]);
             }
         }
