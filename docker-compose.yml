@@ -3,7 +3,8 @@
 # ============================================================
 # Memakai MySQL dari resource "Database" bawaan EasyPanel
 # (container: saas_buku_penghubung_sql) — TIDAK ada service mysql
-# di file ini. Sebelum deploy, pastikan:
+# di file ini. Scheduler (alarm & pengingat) JALAN DI DALAM container
+# app — tidak ada service terpisah. Sebelum deploy, pastikan:
 #
 #   1. Database dan aplikasi ada di PROJECT EasyPanel yang SAMA
 #      (supaya satu jaringan Docker dan saling terjangkau)
@@ -40,6 +41,7 @@ services:
       # APP_URL: https://domain-sekolah-anda   # aktifkan setelah domain disambungkan
       QUEUE_CONNECTION: sync
       INIT_DB: "true"                         # seed data demo sekali saat database kosong
+      RUN_SCHEDULER: "true"                    # safety:check + pickup:remind tiap menit
     volumes:
       - uploads:/var/www/storage/app/public   # foto terunggah persisten antar-redeploy
     healthcheck:
@@ -48,26 +50,6 @@ services:
       timeout: 5s
       retries: 12
       start_period: 30s
-    restart: unless-stopped
-
-  scheduler:
-    build: .
-    command: ["php", "artisan", "schedule:work"]
-    environment:
-      DB_CONNECTION: mysql
-      DB_HOST: saas_buku_penghubung_sql
-      DB_PORT: "3306"
-      DB_DATABASE: saas_buku_penghubung_sql
-      DB_USERNAME: buku
-      DB_PASSWORD: secret
-      APP_ENV: production
-      APP_TIMEZONE: Asia/Jakarta              # perintah safety:check membandingkan jam WIB
-      APP_LOCALE: id
-      QUEUE_CONNECTION: sync
-      INIT_DB: "false"
-    depends_on:
-      app:
-        condition: service_healthy
     restart: unless-stopped
 
 volumes:

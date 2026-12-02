@@ -1,6 +1,8 @@
 # ============================================================
-# Buku Penghubung Digital — stack lokal lengkap (app + scheduler + MySQL)
+# Buku Penghubung Digital — stack lokal lengkap (app + MySQL)
 # ============================================================
+# Scheduler (alarm keselamatan & pengingat jemput) jalan DI DALAM
+# container app — sama seperti produksi, tanpa service terpisah.
 # Jalankan:  docker compose -f docker-compose.local.yml up -d --build
 # Aplikasi:  http://localhost:8000
 # MySQL dari luar container (TablePlus/DBeaver): 127.0.0.1:3307, buku/secret
@@ -25,6 +27,7 @@ services:
       APP_LOCALE: id
       QUEUE_CONNECTION: sync
       INIT_DB: "true"
+      RUN_SCHEDULER: "true"
     volumes:
       - uploads:/var/www/storage/app/public
     depends_on:
@@ -36,28 +39,6 @@ services:
       timeout: 5s
       retries: 12
       start_period: 30s
-    restart: unless-stopped
-
-  scheduler:
-    build: .
-    command: ["php", "artisan", "schedule:work"]
-    environment:
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: "3306"
-      DB_DATABASE: buku_penghubung
-      DB_USERNAME: buku
-      DB_PASSWORD: secret
-      APP_ENV: local
-      APP_TIMEZONE: Asia/Jakarta
-      APP_LOCALE: id
-      QUEUE_CONNECTION: sync
-      INIT_DB: "false"
-    depends_on:
-      mysql:
-        condition: service_healthy
-      app:
-        condition: service_healthy
     restart: unless-stopped
 
   mysql:

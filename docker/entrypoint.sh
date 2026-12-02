@@ -72,4 +72,14 @@ fi
 # File baru yang dibuat migrasi (sebagai root) dikembalikan ke www-data
 chown -R www-data:www-data storage bootstrap/cache
 
+# Scheduler di latar belakang: alarm keselamatan + pengingat jemput tiap menit.
+# Ditanam di container app (bukan service terpisah) supaya di panel hosting
+# mana pun cukup satu container — tidak ada lagi service yang bisa gagal start.
+if [ "${RUN_SCHEDULER:-true}" = "true" ]; then
+    touch storage/logs/scheduler.log
+    chown www-data:www-data storage/logs/scheduler.log
+    nohup php artisan schedule:work >> storage/logs/scheduler.log 2>&1 &
+    echo "Scheduler berjalan di latar belakang (log: storage/logs/scheduler.log)."
+fi
+
 exec "$@"
