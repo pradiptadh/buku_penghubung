@@ -41,11 +41,6 @@
         <button class="btn full" type="submit" style="margin-top:14px">Masuk</button>
       </form>
     </div>
-
-    <p class="foot">
-      Akun contoh: <b>ms.rina@sekolah.test</b> · <b>mama.aruna@sekolah.test</b> · <b>pimpinan1@sekolah.test</b> · <b>admin@sekolah.test</b><br>
-      Password bawaan: <b>guru123</b> · <b>ortu123</b> · <b>pimpinan123</b> · <b>admin123</b>
-    </p>
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite">{{ session('toast') }}</div>
