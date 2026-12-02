@@ -7,6 +7,7 @@ use App\Models\Attendance;
 use App\Models\ClassRoom;
 use App\Models\Pickup;
 use App\Models\Post;
+use App\Models\PostPhoto;
 use App\Models\PostView;
 use App\Models\Rating;
 use App\Models\SafetyAlert;
@@ -237,6 +238,30 @@ class DatabaseSeeder extends Seeder
             'signed_by' => $students['k20']->parent_user_id,
             'signed_at' => now()->subHours(25),
         ]);
+
+        /* ---------- contoh: International Day dengan foto kelas (fitur lampiran foto) ---------- */
+        $intl = Post::create([
+            'class_id' => $classIds['k2'], 'teacher_id' => $teacherId('k2'),
+            'periode' => 'harian', 'kategori' => 'Kegiatan',
+            'judul' => 'International Day berjalan seru dan lancar',
+            'isi' => "Terima kasih! Anak-anak tampil percaya diri dengan busana khas berbagai negara, berkeliling \"dunia\" lewat booth tiap kelas, dan menikmati masakan internasional bersama.\nApresiasi luar biasa untuk semua anak Kindy 2 Matahari — antusias, tertib, dan saling membantu. Foto kegiatan terlampir. Sampai jumpa di acara berikutnya!",
+            'created_at' => now()->subHour(),
+        ]);
+        $demoDest = storage_path('app/public/posts/demo');
+        if (! is_dir($demoDest)) {
+            mkdir($demoDest, 0775, true);
+        }
+        foreach (['intl-1.svg', 'intl-2.svg', 'intl-3.svg'] as $i => $file) {
+            $src = database_path('demo-photos/'.$file);
+            if (file_exists($src)) {
+                copy($src, $demoDest.'/'.$file);
+                PostPhoto::create([
+                    'post_id' => $intl->id,
+                    'path' => 'posts/demo/'.$file,
+                    'position' => $i,
+                ]);
+            }
+        }
 
         /* ---------- sebagian ortu sudah membaca info massal ((pi+si)%3!==0) ---------- */
         $pi = 0;

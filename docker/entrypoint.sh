@@ -9,7 +9,11 @@ if [ ! -f .env ]; then
 fi
 
 # Pastikan direktori runtime ada dan bisa ditulis
-mkdir -p storage/framework/{cache/data,sessions,testing,views} storage/logs storage/app/public bootstrap/cache
+mkdir -p storage/framework/{cache/data,sessions,testing,views} storage/logs storage/app/public/posts bootstrap/cache
+
+# Symlink public/storage agar foto yang diunggah bisa dilayani lewat /storage/...
+php artisan storage:link >/dev/null 2>&1 || true
+[ -L public/storage ] || ln -s ../storage/app/public public/storage
 
 # Cek koneksi MySQL — pesan error asli ditampilkan kalau gagal,
 # supaya jelas penyebabnya (kredensial / nama database / host)

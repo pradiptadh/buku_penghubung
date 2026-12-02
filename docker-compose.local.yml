@@ -23,6 +23,8 @@ services:
       APP_DEBUG: "true"
       QUEUE_CONNECTION: sync
       INIT_DB: "true"
+    volumes:
+      - uploads:/var/www/storage/app/public
     depends_on:
       mysql:
         condition: service_healthy
@@ -77,3 +79,4 @@ services:
 
 volumes:
   db-data:
+  uploads:

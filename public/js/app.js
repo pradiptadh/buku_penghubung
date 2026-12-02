@@ -62,6 +62,49 @@
     }
   });
 
+  /* ---------- pratinjau foto sebelum kirim ---------- */
+  var photoInput = document.getElementById('fPhotos');
+  if (photoInput) {
+    photoInput.addEventListener('change', function () {
+      var wrap = document.getElementById('photoPreview');
+      var hint = document.getElementById('photoHint');
+      wrap.innerHTML = '';
+      Array.prototype.slice.call(photoInput.files).forEach(function (f) {
+        if (!f.type.match(/^image\//)) return;
+        var img = document.createElement('img');
+        img.src = URL.createObjectURL(f);
+        img.alt = f.name;
+        wrap.appendChild(img);
+      });
+      if (photoInput.files.length > 6) {
+        hint.textContent = 'Maksimal 6 foto — silakan pilih ulang dengan jumlah yang lebih sedikit.';
+        hint.style.color = 'var(--red)';
+        hint.style.fontWeight = '800';
+      }
+    });
+  }
+
+  /* ---------- lightbox: tap foto untuk perbesar ---------- */
+  document.addEventListener('click', function (e) {
+    var open = document.querySelector('.lightbox');
+    if (open) { open.remove(); return; }
+    var img = e.target.closest('[data-lightbox]');
+    if (!img) return;
+    var box = document.createElement('div');
+    box.className = 'lightbox';
+    var big = document.createElement('img');
+    big.src = img.src;
+    big.alt = img.alt;
+    box.appendChild(big);
+    document.body.appendChild(box);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      var b = document.querySelector('.lightbox');
+      if (b) b.remove();
+    }
+  });
+
   /* ---------- beep alarm (paritas ensureAudio/beep) ---------- */
   var AC = null;
   function ensureAudio() {

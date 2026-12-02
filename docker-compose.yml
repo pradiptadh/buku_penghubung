@@ -38,6 +38,8 @@ services:
       # APP_URL: https://domain-sekolah-anda   # aktifkan setelah domain disambungkan
       QUEUE_CONNECTION: sync
       INIT_DB: "true"                         # seed data demo sekali saat database kosong
+    volumes:
+      - uploads:/var/www/storage/app/public   # foto terunggah persisten antar-redeploy
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost/ >/dev/null || exit 1"]
       interval: 10s
@@ -63,3 +65,6 @@ services:
       app:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  uploads:

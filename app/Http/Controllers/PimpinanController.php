@@ -57,7 +57,7 @@ class PimpinanController extends Controller
         $filter = $request->query('kelas', 'semua');
         $classes = ClassRoom::orderBy('id')->get();
 
-        $posts = Post::with(['teacher', 'target', 'class', 'views'])
+        $posts = Post::with(['teacher', 'target', 'class', 'views', 'photos'])
             ->when($filter !== 'semua', fn ($q) => $q->where('class_id', $filter))
             ->orderByDesc('created_at')->get();
 

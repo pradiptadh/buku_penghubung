@@ -20,6 +20,20 @@
 
     <h4>{{ $post->judul }}</h4>
     <p>{{ $post->isi }}</p>
+
+    @if ($post->photos->isNotEmpty())
+        @php
+            $n = $post->photos->count();
+            $gridClass = $n === 1 ? 'n1' : ($n === 2 ? 'n2' : 'n3');
+        @endphp
+        <div class="photos {{ $gridClass }}">
+            @foreach ($post->photos as $photo)
+                <img src="{{ $photo->url() }}" alt="Foto kegiatan: {{ $post->judul }}"
+                     loading="lazy" data-lightbox>
+            @endforeach
+        </div>
+    @endif
+
     <div class="by">{{ $post->teacher?->name }} · {{ App\Support\Tgl::kapan($post->created_at) }}</div>
 
     @if ($ctx === 'ortu' && $ind)

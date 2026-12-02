@@ -8,6 +8,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 RUN PHP_MAKEOPTS="-j2" docker-php-ext-install pdo_mysql
 
+# Batas unggahan foto: 6 foto x 5 MB + overhead
+RUN { echo 'upload_max_filesize=10M'; echo 'post_max_size=52M'; } > /usr/local/etc/php/conf.d/uploads.ini
+
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 

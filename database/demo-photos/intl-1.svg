@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" font-family="Nunito, Arial, sans-serif">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DCEFEA"/>
+      <stop offset="1" stop-color="#FBF5E9"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#sky)"/>
+  <circle cx="512" cy="86" r="44" fill="#F6C544"/>
+  <path d="M0 460 Q300 408 600 460 V600 H0 Z" fill="#3E9A62"/>
+  <g>
+    <rect x="82" y="140" width="5" height="200" rx="2.5" fill="#8F8572"/>
+    <path d="M87 140 h92 v54 h-92 Z" fill="#D2513F"/>
+    <circle cx="116" cy="167" r="11" fill="#fff"/>
+  </g>
+  <g transform="translate(112,352)"><circle r="25" fill="#F2C6A0"/><path d="M-29 24 Q0 10 29 24 L25 92 Q0 104 -25 92 Z" fill="#EE7A3A"/></g>
+  <g transform="translate(185,342)"><circle r="25" fill="#C68863"/><path d="M-29 24 Q0 10 29 24 L25 92 Q0 104 -25 92 Z" fill="#F6C544"/></g>
+  <g transform="translate(258,352)"><circle r="25" fill="#8D5A3B"/><path d="M-29 24 Q0 10 29 24 L25 92 Q0 104 -25 92 Z" fill="#6B4A86"/></g>
+  <g transform="translate(331,342)"><circle r="25" fill="#F2C6A0"/><path d="M-29 24 Q0 10 29 24 L25 92 Q0 104 -25 92 Z" fill="#3D7FB8"/></g>
+  <g transform="translate(404,352)"><circle r="25" fill="#C68863"/><path d="M-29 24 Q0 10 29 24 L25 92 Q0 104 -25 92 Z" fill="#3E9A62"/></g>
+  <g transform="translate(477,342)"><circle r="25" fill="#F2C6A0"/><path d="M-29 24 Q0 10 29 24 L25 92 Q0 104 -25 92 Z" fill="#D2513F"/></g>
+  <text x="300" y="548" text-anchor="middle" font-size="34" font-weight="800" fill="#fff">International Day 2026</text>
+  <text x="300" y="582" text-anchor="middle" font-size="19" fill="#fff" opacity=".9">Foto bersama Kindy 2 Matahari</text>
+</svg>

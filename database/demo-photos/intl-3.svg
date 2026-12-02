@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" font-family="Nunito, Arial, sans-serif">
+  <rect width="600" height="600" fill="#DCEFEA"/>
+  <circle cx="300" cy="300" r="118" fill="#3D7FB8"/>
+  <path d="M240 220 q40 34 22 74 q-22 -12 -36 -4 q18 26 66 22 q52 -6 70 -52 q-38 -30 -122 -40Z" fill="#3E9A62"/>
+  <ellipse cx="260" cy="380" rx="34" ry="18" fill="#3E9A62"/>
+  <ellipse cx="356" cy="236" rx="26" ry="14" fill="#DDF1E3" opacity=".8"/>
+  <g fill="#F6C544"><circle cx="80" cy="120" r="7"/><circle cx="540" cy="100" r="6"/><circle cx="520" cy="500" r="7"/><circle cx="70" cy="480" r="6"/><circle cx="300" cy="60" r="6"/></g>
+  <g fill="#EE7A3A"><circle cx="140" cy="70" r="5"/><circle cx="470" cy="150" r="6"/><circle cx="560" cy="320" r="5"/><circle cx="40" cy="300" r="6"/></g>
+  <g transform="translate(120,250)"><circle r="22" fill="#F2C6A0"/><path d="M-26 21 Q0 8 26 21 L23 82 Q0 92 -23 82 Z" fill="#D2513F"/></g>
+  <g transform="translate(480,250)"><circle r="22" fill="#C68863"/><path d="M-26 21 Q0 8 26 21 L23 82 Q0 92 -23 82 Z" fill="#6B4A86"/></g>
+  <g transform="translate(120,430)"><circle r="22" fill="#8D5A3B"/><path d="M-26 21 Q0 8 26 21 L23 82 Q0 92 -23 82 Z" fill="#3D7FB8"/></g>
+  <g transform="translate(480,430)"><circle r="22" fill="#F2C6A0"/><path d="M-26 21 Q0 8 26 21 L23 82 Q0 92 -23 82 Z" fill="#3E9A62"/></g>
+  <text x="300" y="556" text-anchor="middle" font-size="32" font-weight="800" fill="#1F6F6B">Keliling dunia lewat booth kelas</text>
+  <text x="300" y="586" text-anchor="middle" font-size="19" fill="#1F6F6B" opacity=".85">Semua anak antusias dan tertib</text>
+</svg>

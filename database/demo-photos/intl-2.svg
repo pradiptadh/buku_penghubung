@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" font-family="Nunito, Arial, sans-serif">
+  <rect width="600" height="600" fill="#FDF2C9"/>
+  <circle cx="150" cy="140" r="52" fill="#D2513F"/>
+  <path d="M150 192 q-14 40 -6 84" stroke="#8F8572" stroke-width="3" fill="none"/>
+  <circle cx="452" cy="120" r="44" fill="#3D7FB8"/>
+  <path d="M452 164 q12 42 4 88" stroke="#8F8572" stroke-width="3" fill="none"/>
+  <circle cx="306" cy="150" r="40" fill="#F6C544"/>
+  <path d="M306 190 q-10 44 -2 92" stroke="#8F8572" stroke-width="3" fill="none"/>
+  <g fill="#EE7A3A" opacity=".85">
+    <circle cx="90" cy="300" r="7"/><circle cx="520" cy="260" r="6"/><circle cx="560" cy="360" r="7"/>
+    <circle cx="60" cy="420" r="6"/><circle cx="480" cy="470" r="7"/><circle cx="160" cy="520" r="6"/>
+  </g>
+  <path d="M0 500 Q300 452 600 500 V600 H0 Z" fill="#1F6F6B"/>
+  <g transform="translate(170,430)"><circle r="27" fill="#F2C6A0"/><path d="M-31 25 Q0 10 31 25 L27 96 Q0 108 -27 96 Z" fill="#6B4A86"/></g>
+  <g transform="translate(300,418)"><circle r="27" fill="#C68863"/><path d="M-31 25 Q0 10 31 25 L27 96 Q0 108 -27 96 Z" fill="#3E9A62"/></g>
+  <g transform="translate(430,430)"><circle r="27" fill="#8D5A3B"/><path d="M-31 25 Q0 10 31 25 L27 96 Q0 108 -27 96 Z" fill="#EE7A3A"/></g>
+  <text x="300" y="556" text-anchor="middle" font-size="32" font-weight="800" fill="#fff">Pawai busana nusantara</text>
+  <text x="300" y="584" text-anchor="middle" font-size="19" fill="#fff" opacity=".9">Anak-anak tampil percaya diri</text>
+</svg>

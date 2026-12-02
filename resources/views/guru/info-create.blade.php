@@ -14,7 +14,7 @@
   @endif
 
   <div class="card">
-    <form method="POST" action="{{ route('guru.info.store') }}">
+    <form method="POST" action="{{ route('guru.info.store') }}" enctype="multipart/form-data">
       @csrf
 
       <label class="f" for="target" style="margin-top:0">Kirim ke</label>
@@ -55,6 +55,14 @@
 
       <label class="f" for="isi">Isi info</label>
       <textarea id="isi" name="isi" placeholder="Tulis kegiatan, pembelajaran, atau pengumuman…">{{ old('isi') }}</textarea>
+
+      <label class="f" for="fPhotos">Foto kegiatan (opsional)</label>
+      <input type="file" id="fPhotos" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple>
+      <div class="fpreview" id="photoPreview"></div>
+      <div class="small muted" id="photoHint">
+        Hingga 6 foto · JPG/PNG/WebP · maks. 5 MB per foto.<br>
+        Tips: foto bersama kelas → kirim ke <b>Semua</b>; foto anak sendiri → pilih <b>Pribadi</b>.
+      </div>
 
       <div style="display:flex;gap:8px;margin-top:12px">
         <a class="btn ghost" href="{{ route('guru.info') }}">Batal</a>

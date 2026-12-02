@@ -30,11 +30,11 @@ class OrtuController extends Controller
 
         $hadir = Attendance::whereDate('date', today())->where('student_id', $child->id)->value('status');
 
-        $wajib = Post::with('teacher')->where('class_id', $child->class_id)
+        $wajib = Post::with(['teacher', 'photos'])->where('class_id', $child->class_id)
             ->where('target_student_id', $child->id)->whereNull('signed_at')
             ->orderByDesc('created_at')->get();
 
-        $infoHariIni = Post::with('teacher')->where('class_id', $child->class_id)
+        $infoHariIni = Post::with(['teacher', 'photos'])->where('class_id', $child->class_id)
             ->massal()->whereDate('created_at', today())
             ->orderByDesc('created_at')->get();
 
@@ -62,7 +62,7 @@ class OrtuController extends Controller
 
         $filter = $request->query('filter', 'semua');
 
-        $posts = Post::with('teacher')->where('class_id', $child->class_id)
+        $posts = Post::with(['teacher', 'photos'])->where('class_id', $child->class_id)
             ->where(fn ($q) => $q->massal()->orWhere('target_student_id', $child->id))
             ->when($filter === 'pribadi', fn ($q) => $q->pribadi())
             ->when(in_array($filter, PostController::PERIODE, true),

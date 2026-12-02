@@ -38,6 +38,11 @@ class Post extends Model
         return $this->hasMany(PostView::class);
     }
 
+    public function photos(): HasMany
+    {
+        return $this->hasMany(PostPhoto::class)->orderBy('position');
+    }
+
     public function scopeMassal(Builder $query): Builder
     {
         return $query->whereNull('target_student_id');

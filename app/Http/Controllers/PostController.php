@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ClassRoom;
 use App\Models\Post;
+use App\Models\PostPhoto;
 use App\Models\PostView;
 use App\Models\Student;
 use App\Models\Teacher;
@@ -26,7 +27,7 @@ class PostController extends Controller
         $filter = $request->query('filter', 'semua');
         $class = $this->myClass();
 
-        $posts = Post::with(['teacher', 'target', 'views'])
+        $posts = Post::with(['teacher', 'target', 'views', 'photos'])
             ->where('class_id', $class->id)
             ->when($filter === 'pribadi', fn ($q) => $q->pribadi())
             ->when(in_array($filter, self::PERIODE, true), fn ($q) => $q->where('periode', $filter)->massal())
@@ -60,9 +61,13 @@ class PostController extends Controller
             'kategori' => ['required', 'in:'.implode(',', self::KATEGORI)],
             'judul' => ['required', 'string', 'max:80'],
             'isi' => ['required', 'string'],
+            // Foto kegiatan (opsional): maks. 6, JPG/PNG/WebP, maks. 5 MB per foto.
+            // SVG sengaja tidak diterima dari unggahan (keamanan script).
+            'photos' => ['nullable', 'array', 'max:6'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
-        Post::create([
+        $post = Post::create([
             'class_id' => $teacher->class_id,
             'teacher_id' => auth()->id(),
             'periode' => $data['periode'],
@@ -71,6 +76,14 @@ class PostController extends Controller
             'isi' => $data['isi'],
             'target_student_id' => $data['target'] === 'all' ? null : $data['target'],
         ]);
+
+        foreach (array_values($request->file('photos', [])) as $position => $file) {
+            PostPhoto::create([
+                'post_id' => $post->id,
+                'path' => $file->store('posts', 'public'),
+                'position' => $position,
+            ]);
+        }
 
         $toast = $data['target'] === 'all'
             ? 'Terkirim ke semua orang tua '.$teacher->class->name
