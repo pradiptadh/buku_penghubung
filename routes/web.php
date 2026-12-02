@@ -65,6 +65,7 @@ Route::middleware(['auth', 'role:ortu'])->prefix('ortu')->group(function () {
     Route::get('/info', [OrtuController::class, 'info'])->name('ortu.info');
     Route::get('/kehadiran', [OrtuController::class, 'hadir'])->name('ortu.hadir');
     Route::post('/lapor-tidak-masuk', [OrtuController::class, 'absence'])->name('ortu.absence');
+    Route::post('/lapor-tidak-masuk/{report}/batal', [OrtuController::class, 'cancelAbsence'])->name('ortu.absence.cancel');
     Route::post('/tanda-tangan/{post}', [PostController::class, 'sign'])->name('ortu.sign');
     Route::post('/pickup/otw', [PickupController::class, 'otw'])->name('ortu.otw');
     Route::post('/safety/ack', [SafetyController::class, 'ack'])->name('ortu.safety.ack');

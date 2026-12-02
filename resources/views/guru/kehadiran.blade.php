@@ -59,6 +59,26 @@
     <button class="btn ghost full" type="submit">Tandai semua yang kosong sebagai Hadir</button>
   </form>
 
+  @if ($upcomingReports->isNotEmpty())
+    <div class="sec"><h3>Izin yang akan datang</h3><span>{{ $upcomingReports->count() }} laporan</span></div>
+    <div class="card">
+      @foreach ($upcomingReports as $r)
+        <div class="stu">
+          <div class="avatar">{{ $r->student->initials }}</div>
+          <div class="nm">
+            <b>{{ $r->student->name }}</b>
+            <span class="small" style="color:#a64a17">
+              {{ App\Support\Tgl::panjang($r->date) }} · {{ ['S' => 'Sakit', 'I' => 'Izin'][$r->type] }} — {{ $r->note }}
+            </span>
+          </div>
+        </div>
+      @endforeach
+      <div class="small muted" style="margin-top:8px">
+        Pada tanggal di atas, alarm keselamatan otomatis tidak aktif untuk anak bersangkutan.
+      </div>
+    </div>
+  @endif
+
   <div class="note" style="margin-top:12px">
     <b>Fitur keselamatan:</b> setelah jam masuk ({{ $start ? $start->jamLabel() : '07.30' }}),
     anak yang ditandai <b>A</b> tanpa keterangan dari orang tua memicu alarm di HP orang tuanya.

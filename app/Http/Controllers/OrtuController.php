@@ -11,6 +11,8 @@ use App\Models\ScheduleProgress;
 use App\Models\ScheduleSlot;
 use App\Models\Student;
 use App\Services\MetricsService;
+use App\Support\Tgl;
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -125,7 +127,8 @@ class OrtuController extends Controller
     }
 
     /**
-     * Tab Kehadiran ortu — riwayat 6 hari + lapor tidak masuk.
+     * Tab Kehadiran ortu — riwayat 6 hari + lapor tidak masuk
+     * (hari ini maupun tanggal mendatang, mis. izin seminggu ke depan).
      */
     public function hadir(): View
     {
@@ -140,27 +143,61 @@ class OrtuController extends Controller
 
         $report = AbsenceReport::whereDate('date', today())->where('student_id', $child->id)->first();
 
-        return view('ortu.hadir', ['child' => $child, 'days' => $days, 'byDate' => $byDate, 'report' => $report]);
+        $upcoming = AbsenceReport::where('student_id', $child->id)
+            ->where('date', '>', today())->orderBy('date')->get();
+
+        return view('ortu.hadir', [
+            'child' => $child,
+            'days' => $days,
+            'byDate' => $byDate,
+            'report' => $report,
+            'upcoming' => $upcoming,
+            'minDate' => today()->toDateString(),
+            'maxDate' => today()->addDays(30)->toDateString(),
+        ]);
     }
 
     /**
-     * Lapor tidak masuk — paritas absence().
+     * Lapor tidak masuk — hari ini atau tanggal mendatang (paritas absence() +
+     * permintaan: izin bisa diajukan sebelum hari H, maks. 30 hari ke depan).
      */
     public function absence(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'type' => ['required', 'in:S,I'],
             'note' => ['required', 'string', 'max:100'],
+            'date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:today+30 days'],
         ]);
 
         $child = $request->user()->child();
         abort_unless($child !== null, 403);
 
+        $date = Carbon::parse($data['date'])->toDateString();
+
         AbsenceReport::updateOrCreate(
-            ['student_id' => $child->id, 'date' => today()],
+            ['student_id' => $child->id, 'date' => $date],
             ['type' => $data['type'], 'note' => $data['note'], 'reported_at' => now()],
         );
 
-        return back()->with('toast', 'Laporan terkirim ke guru');
+        $toast = $date === today()->toDateString()
+            ? 'Laporan terkirim ke guru'
+            : 'Laporan '.$date.' terkirim ke guru — sampai jumpa saat anak kembali';
+
+        return back()->with('toast', $toast);
+    }
+
+    /**
+     * Batalkan laporan izin mendatang (sebelum hari H tiba).
+     */
+    public function cancelAbsence(AbsenceReport $report): RedirectResponse
+    {
+        $child = auth()->user()->child();
+        abort_unless($child !== null && $report->student_id === $child->id, 403);
+        abort_unless($report->date->isFuture(), 403, 'Laporan hari ini tidak bisa dibatalkan');
+
+        $tanggal = Tgl::panjang($report->date);
+        $report->delete();
+
+        return back()->with('toast', 'Laporan '.$tanggal.' dibatalkan');
     }
 }

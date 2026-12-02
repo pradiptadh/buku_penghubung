@@ -140,6 +140,22 @@ class DatabaseSeeder extends Seeder
             'reported_at' => now()->subHours(4),
         ]);
 
+        /* contoh izin yang diajukan sebelum hari H (bisa dibatalkan ortu) */
+        AbsenceReport::create([
+            'student_id' => $students['k24']->id,
+            'date' => today()->addDays(3),
+            'type' => 'I',
+            'note' => 'Acara keluarga di luar kota',
+            'reported_at' => now()->subHours(2),
+        ]);
+        AbsenceReport::create([
+            'student_id' => $students['pg4']->id,
+            'date' => today()->addDays(5),
+            'type' => 'S',
+            'note' => 'Kontrol rutin ke dokter',
+            'reported_at' => now()->subHours(1),
+        ]);
+
         Attendance::updateOrCreate(
             ['student_id' => $students['k13']->id, 'date' => today()],
             ['status' => 'A'],

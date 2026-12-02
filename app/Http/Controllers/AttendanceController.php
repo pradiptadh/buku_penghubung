@@ -30,13 +30,17 @@ class AttendanceController extends Controller
         $reports = AbsenceReport::whereDate('date', today())
             ->whereIn('student_id', $studentIds)->get()->keyBy('student_id');
 
+        $upcomingReports = AbsenceReport::where('date', '>', today())
+            ->whereIn('student_id', $studentIds)->with('student.parentUser')
+            ->orderBy('date')->get();
+
         $alerts = SafetyAlert::whereDate('date', today())
             ->whereIn('student_id', $studentIds)->with(['student.parentUser', 'ackBy'])->get()->keyBy('student_id');
 
         $summary = MetricsService::attendanceSummary($class->id, today()->toDateString());
         $start = $class->scheduleFor(today()->isWeekday() ? today()->dayOfWeekIso : 1)->first();
 
-        return view('guru.kehadiran', compact('class', 'attendances', 'reports', 'alerts', 'summary', 'start'));
+        return view('guru.kehadiran', compact('class', 'attendances', 'reports', 'upcomingReports', 'alerts', 'summary', 'start'));
     }
 
     /**
