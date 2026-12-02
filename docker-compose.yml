@@ -35,6 +35,8 @@ services:
       DB_PASSWORD: secret                    # harus = Password di resource Database
       APP_ENV: production
       APP_DEBUG: "false"                      # set "true" hanya saat debugging
+      APP_TIMEZONE: Asia/Jakarta              # kritikal: jam masuk alarm dihitung WIB
+      APP_LOCALE: id
       # APP_URL: https://domain-sekolah-anda   # aktifkan setelah domain disambungkan
       QUEUE_CONNECTION: sync
       INIT_DB: "true"                         # seed data demo sekali saat database kosong
@@ -59,6 +61,8 @@ services:
       DB_USERNAME: buku
       DB_PASSWORD: secret
       APP_ENV: production
+      APP_TIMEZONE: Asia/Jakarta              # perintah safety:check membandingkan jam WIB
+      APP_LOCALE: id
       QUEUE_CONNECTION: sync
       INIT_DB: "false"
     depends_on:

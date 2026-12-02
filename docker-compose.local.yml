@@ -21,6 +21,8 @@ services:
       DB_PASSWORD: secret
       APP_ENV: local
       APP_DEBUG: "true"
+      APP_TIMEZONE: Asia/Jakarta
+      APP_LOCALE: id
       QUEUE_CONNECTION: sync
       INIT_DB: "true"
     volumes:
@@ -47,6 +49,8 @@ services:
       DB_USERNAME: buku
       DB_PASSWORD: secret
       APP_ENV: local
+      APP_TIMEZONE: Asia/Jakarta
+      APP_LOCALE: id
       QUEUE_CONNECTION: sync
       INIT_DB: "false"
     depends_on:

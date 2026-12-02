@@ -43,6 +43,9 @@ class SafetyAlertTest extends TestCase
 
     /**
      * safety:check membuat alarm untuk murid A tanpa keterangan setelah jam masuk.
+     * Regresi timezone: tanpa APP_TIMEZONE, container jalan UTC sehingga jam
+     * masuk WIB 07.30 dianggap "belum lewat" hingga 14.30 WIB — alarm tak
+     * pernah bunyi di jam sekolah (kasus produksi).
      */
     public function test_check_command_creates_alarm_for_unexplained_absence(): void
     {
@@ -54,11 +57,34 @@ class SafetyAlertTest extends TestCase
             ['status' => 'A'],
         );
 
-        // Lewati jam masuk 07.30 agar alarm boleh terpicu.
-        now()->setTime(10, 0);
+        // 10.00 WIB — sudah lewat jam masuk 07.30.
+        $this->travelTo(today()->setTime(10, 0));
         Artisan::call('safety:check');
 
         $this->assertNotNull(
+            SafetyAlert::whereDate('date', today())->where('student_id', $maya->id)->first()
+        );
+    }
+
+    /**
+     * Sebelum jam masuk, A tanpa keterangan TIDAK memicu alarm —
+     * guru masih punya waktu mengisi kehadiran.
+     */
+    public function test_check_command_skips_alarm_before_start_time(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $maya = Student::where('name', 'Maya')->firstOrFail();
+        Attendance::updateOrCreate(
+            ['student_id' => $maya->id, 'date' => today()],
+            ['status' => 'A'],
+        );
+
+        // 07.00 WIB — belum jam masuk.
+        $this->travelTo(today()->setTime(7, 0));
+        Artisan::call('safety:check');
+
+        $this->assertNull(
             SafetyAlert::whereDate('date', today())->where('student_id', $maya->id)->first()
         );
     }

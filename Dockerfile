@@ -2,6 +2,9 @@ FROM php:8.5-apache
 
 LABEL app="buku-penghubung"
 
+# Zona waktu sekolah: log OS + default PHP konsisten dengan WIB.
+ENV TZ=Asia/Jakarta
+
 # Alat bantu + ekstensi PHP yang dibutuhkan Laravel
 RUN apt-get update \
     && apt-get install -y --no-install-recommends unzip git curl \
