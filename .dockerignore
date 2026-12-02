@@ -1,0 +1,11 @@
+.git
+.gitignore
+node_modules
+vendor
+.DS_Store
+docker-compose.yml
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/public/*
