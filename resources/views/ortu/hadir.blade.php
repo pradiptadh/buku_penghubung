@@ -36,35 +36,39 @@
 
   @if ($report)
     <div class="card">
-      <span class="tag ok">✓ Terkirim {{ App\Support\Tgl::jam($report->reported_at) }}</span>
+      <span class="tag ok">✓ Hari ini terkirim {{ App\Support\Tgl::jam($report->reported_at) }}</span>
       <p style="margin:8px 0 0"><b>{{ $typeLabel[$report->type] }}</b> — {{ $report->note }}</p>
       <p class="small muted" style="margin:4px 0 0">Guru melihat laporan ini saat mengisi kehadiran.</p>
     </div>
-  @else
-    <div class="card">
-      <form method="POST" action="{{ route('ortu.absence') }}">
-        @csrf
-        <label class="f" for="abDate" style="margin-top:0">Tanggal tidak masuk</label>
-        <input type="date" id="abDate" name="date" min="{{ $minDate }}" max="{{ $maxDate }}"
-               value="{{ old('date', today()->toDateString()) }}" required>
-        <div class="small muted" style="margin:4px 0 0">
-          Hari ini atau pilih tanggal mendatang (hingga 30 hari ke depan).
-        </div>
-
-        <label class="f" for="abType">Alasan</label>
-        <select id="abType" name="type">
-          <option value="S" @selected(old('type') === 'S')>Sakit</option>
-          <option value="I" @selected(old('type') === 'I')>Izin / keperluan keluarga</option>
-        </select>
-
-        <label class="f" for="abNote">Keterangan</label>
-        <input type="text" id="abNote" name="note" maxlength="100"
-               placeholder="mis. Demam, periksa ke dokter" value="{{ old('note') }}" required>
-
-        <button class="btn full" type="submit" style="margin-top:12px">Kirim ke guru</button>
-      </form>
-    </div>
   @endif
+
+  <div class="card">
+    <form method="POST" action="{{ route('ortu.absence') }}">
+      @csrf
+      <label class="f" for="abDate" style="margin-top:0">Tanggal tidak masuk</label>
+      <input type="date" id="abDate" name="date" min="{{ $minDate }}" max="{{ $maxDate }}"
+             value="{{ old('date', today()->toDateString()) }}" required>
+      <div class="small muted" style="margin:4px 0 0">
+        Hari ini atau pilih tanggal mendatang (hingga 30 hari ke depan) —
+        boleh mengisi beberapa tanggal, satu per satu.
+      </div>
+
+      <label class="f" for="abType">Alasan</label>
+      <select id="abType" name="type">
+        <option value="S" @selected(old('type') === 'S')>Sakit</option>
+        <option value="I" @selected(old('type') === 'I')>Izin / keperluan keluarga</option>
+      </select>
+
+      <label class="f" for="abNote">Keterangan</label>
+      <input type="text" id="abNote" name="note" maxlength="100"
+             placeholder="mis. Demam, periksa ke dokter" value="{{ old('note') }}" required>
+
+      <button class="btn full" type="submit" style="margin-top:12px">Kirim ke guru</button>
+    </form>
+    <div class="small muted" style="margin-top:8px">
+      Mengirim untuk tanggal yang sudah pernah dilaporkan akan memperbarui laporan lama.
+    </div>
+  </div>
 
   @if ($upcoming->isNotEmpty())
     <div class="sec"><h3>Laporan mendatang</h3><span>{{ $upcoming->count() }} tanggal</span></div>

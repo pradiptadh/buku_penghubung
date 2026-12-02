@@ -67,6 +67,65 @@ class AbsenceAdvanceTest extends TestCase
     }
 
     /**
+     * Form tetap tampil meski laporan hari ini sudah dikirim —
+     * ortu bisa mengisi laporan lain untuk tanggal berbeda.
+     */
+    public function test_form_stays_available_after_reporting_today(): void
+    {
+        // Dafa (Playgroup) sudah punya laporan hari ini dari seeder.
+        $dafaReport = AbsenceReport::whereHas('student', fn ($q) => $q->where('name', 'Dafa'))
+            ->whereDate('date', today())->firstOrFail();
+        $papaDafa = $dafaReport->student->parentUser;
+
+        $response = $this->actingAs($papaDafa)->get(route('ortu.hadir'));
+        $response->assertOk();
+        $response->assertSee('Hari ini terkirim');      // konfirmasi hari ini
+        $response->assertSee('Kirim ke guru');          // form tetap ada
+
+        // Ortu mengajukan izin lain untuk tanggal mendatang — keduanya tersimpan.
+        $nextWeek = today()->addDays(9)->toDateString();
+        $this->actingAs($papaDafa)
+            ->post(route('ortu.absence'), [
+                'type' => 'I',
+                'note' => 'Mudik lebaran',
+                'date' => $nextWeek,
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(2, AbsenceReport::where('student_id', $dafaReport->student_id)->count());
+        $this->assertDatabaseHas('absence_reports', [
+            'student_id' => $dafaReport->student_id,
+            'date' => today()->addDays(9),
+            'note' => 'Mudik lebaran',
+        ]);
+    }
+
+    /**
+     * Kirim ulang untuk tanggal yang sama = memperbarui, bukan menduplikasi.
+     */
+    public function test_resubmitting_same_date_updates_instead_of_duplicating(): void
+    {
+        $target = today()->addDays(4)->toDateString();
+
+        $this->actingAs($this->mamaRaka)
+            ->post(route('ortu.absence'), ['type' => 'I', 'note' => 'Versi awal', 'date' => $target])
+            ->assertRedirect();
+
+        $this->actingAs($this->mamaRaka)
+            ->post(route('ortu.absence'), ['type' => 'S', 'note' => 'Versi revisi', 'date' => $target])
+            ->assertRedirect();
+
+        $this->assertSame(1, AbsenceReport::where('student_id', $this->mamaRaka->child()->id)
+            ->whereDate('date', $target)->count());
+        $this->assertDatabaseHas('absence_reports', [
+            'student_id' => $this->mamaRaka->child()->id,
+            'date' => today()->addDays(4),
+            'type' => 'S',
+            'note' => 'Versi revisi',
+        ]);
+    }
+
+    /**
      * Guru melihat izin mendatang di tab kehadiran — tahu sebelum hari H.
      */
     public function test_guru_sees_upcoming_absences(): void

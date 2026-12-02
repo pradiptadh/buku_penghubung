@@ -172,16 +172,18 @@ class OrtuController extends Controller
         $child = $request->user()->child();
         abort_unless($child !== null, 403);
 
-        $date = Carbon::parse($data['date'])->toDateString();
+        // Carbon (bukan string) supaya binding WHERE updateOrCreate konsisten
+        // dengan nilai tersimpan di MySQL maupun SQLite (paritas kolom date).
+        $date = Carbon::parse($data['date'])->startOfDay();
 
         AbsenceReport::updateOrCreate(
             ['student_id' => $child->id, 'date' => $date],
             ['type' => $data['type'], 'note' => $data['note'], 'reported_at' => now()],
         );
 
-        $toast = $date === today()->toDateString()
+        $toast = $date->isToday()
             ? 'Laporan terkirim ke guru'
-            : 'Laporan '.$date.' terkirim ke guru — sampai jumpa saat anak kembali';
+            : 'Laporan '.Tgl::panjang($date).' terkirim ke guru — sampai jumpa saat anak kembali';
 
         return back()->with('toast', $toast);
     }
