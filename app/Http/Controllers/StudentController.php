@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClassRoom;
+use App\Models\Post;
+use App\Models\PostPhoto;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class StudentController extends Controller
@@ -54,6 +57,34 @@ class StudentController extends Controller
 
         return redirect()->route('pimpinan.data')
             ->with('toast', $student->name.' terdaftar · akun '.$parent->name.' dibuat (password ortu123)');
+    }
+
+    /**
+     * Hapus murid beserta datanya. Akun orang tua ikut dihapus bila tidak
+     * lagi memiliki anak lain (aplikasi ini satu akun ortu untuk satu anak).
+     */
+    public function destroy(Student $student): RedirectResponse
+    {
+        $parent = $student->parentUser;
+        $parentName = $parent?->name;
+        $studentName = $student->name;
+
+        // Foto pada catatan pribadi murid ini dibersihkan dari disk
+        // (baris DB ikut cascade, file tidak).
+        Post::where('target_student_id', $student->id)->with('photos')->get()
+            ->each(fn (Post $post) => $post->photos->each(
+                fn (PostPhoto $photo) => Storage::disk('public')->delete($photo->path)
+            ));
+
+        $student->delete();
+
+        $toast = $studentName.' dihapus';
+        if ($parent && $parent->children()->count() === 0) {
+            $parent->delete();
+            $toast .= ' · akun '.$parentName.' juga dihapus (tidak punya anak lain)';
+        }
+
+        return redirect()->route('pimpinan.data')->with('toast', $toast);
     }
 
     /**

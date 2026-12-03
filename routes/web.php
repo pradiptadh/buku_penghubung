@@ -74,15 +74,20 @@ Route::middleware(['auth', 'role:ortu'])->prefix('ortu')->group(function () {
     Route::get('/jadwal', [ScheduleController::class, 'showForParent'])->name('ortu.jadwal');
 });
 
-/* ---------- PIMPINAN ---------- */
-Route::middleware(['auth', 'role:pimpinan'])->prefix('pimpinan')->group(function () {
+/* ---------- PIMPINAN & ADMIN ----------
+ | Kepala sekolah, wakil, dan admin berbagi area ini: membuat info massal
+ | ke kelas mana pun, dan mengelola (termasuk menghapus) data murid. */
+Route::middleware(['auth', 'role:pimpinan,admin'])->prefix('pimpinan')->group(function () {
     Route::get('/', [PimpinanController::class, 'ringkasan'])->name('pimpinan.ringkasan');
     Route::get('/aktivitas', [PimpinanController::class, 'aktivitas'])->name('pimpinan.aktivitas');
+    Route::get('/info/buat', [PostController::class, 'createForLeader'])->name('pimpinan.info.create');
+    Route::post('/info', [PostController::class, 'storeForLeader'])->name('pimpinan.info.store');
     Route::get('/penilaian', [RatingController::class, 'index'])->name('pimpinan.penilaian');
     Route::post('/penilaian/{user}', [RatingController::class, 'store'])->name('pimpinan.penilaian.store');
     Route::get('/data-murid', [StudentController::class, 'index'])->name('pimpinan.data');
     Route::post('/data-murid', [StudentController::class, 'store'])->name('pimpinan.data.store');
     Route::post('/data-murid/{student}', [StudentController::class, 'update'])->name('pimpinan.data.update');
+    Route::delete('/data-murid/{student}', [StudentController::class, 'destroy'])->name('pimpinan.data.destroy');
 });
 
 /* ---------- ADMIN ---------- */

@@ -184,6 +184,56 @@ class PostController extends Controller
     }
 
     /**
+     * Form buat info massal untuk pimpinan/admin — pilih kelas target.
+     */
+    public function createForLeader(): View
+    {
+        $classes = ClassRoom::orderBy('id')->get();
+
+        return view('pimpinan.info-create', compact('classes'));
+    }
+
+    /**
+     * Simpan info massal dari pimpinan/admin (kelas dipilih; hanya massal —
+     * catatan pribadi tetap ranah guru yang mengenal anak sehari-hari).
+     */
+    public function storeForLeader(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'class_id' => ['required', 'exists:classes,id'],
+            'periode' => ['required', 'in:'.implode(',', self::PERIODE)],
+            'kategori' => ['required', 'in:'.implode(',', self::KATEGORI)],
+            'judul' => ['required', 'string', 'max:80'],
+            'isi' => ['required', 'string'],
+            'photos' => ['nullable', 'array', 'max:6'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $class = ClassRoom::findOrFail($data['class_id']);
+
+        $post = Post::create([
+            'class_id' => $class->id,
+            'teacher_id' => auth()->id(),
+            'periode' => $data['periode'],
+            'kategori' => $data['kategori'],
+            'judul' => $data['judul'],
+            'isi' => $data['isi'],
+            'target_student_id' => null,
+        ]);
+
+        foreach (array_values($request->file('photos', [])) as $position => $file) {
+            PostPhoto::create([
+                'post_id' => $post->id,
+                'path' => $file->store('posts', 'public'),
+                'position' => $position,
+            ]);
+        }
+
+        return redirect()->route('pimpinan.aktivitas')
+            ->with('toast', 'Terkirim ke semua orang tua '.$class->name);
+    }
+
+    /**
      * Tanda baca orang tua pada catatan pribadi anaknya (paritas sign).
      */
     public function sign(Post $post): RedirectResponse

@@ -40,7 +40,8 @@ class Shell
             'guru' => self::forGuru($user, $tab, $badges),
             'ortu' => self::forOrtu($user, $tab, $badges),
             'pimpinan' => self::forPimpinan($user, $tab),
-            default => ['title' => 'Admin sekolah', 'sub' => 'Kelola akun & data aplikasi', 'tabs' => [], 'badges' => []],
+            'admin' => self::forAdmin($user, $tab),
+            default => null,
         };
     }
 
@@ -136,6 +137,29 @@ class Shell
                 $tab('aktivitas', 'Aktivitas', 'info', 'pimpinan.aktivitas'),
                 $tab('nilai', 'Penilaian', 'star', 'pimpinan.penilaian'),
                 $tab('data', 'Data murid', 'users', 'pimpinan.data'),
+            ],
+            'badges' => [],
+        ];
+    }
+
+    /**
+     * Admin memakai area pimpinan (ringkasan, aktivitas, data murid) plus
+     * tab Akun untuk reset password.
+     *
+     * @param  callable(string,string,string,string): array{key: string, label: string, icon: string, url: string, current: bool}  $tab
+     * @return array{title: string, sub: string, tabs: list<array<string, string>>, badges: array<string, int>}
+     */
+    private static function forAdmin(User $user, callable $tab): array
+    {
+        return [
+            'title' => 'Admin sekolah',
+            'sub' => 'Admin · semua kelas',
+            'tabs' => [
+                $tab('ringkas', 'Ringkasan', 'chart', 'pimpinan.ringkasan'),
+                $tab('aktivitas', 'Aktivitas', 'info', 'pimpinan.aktivitas'),
+                $tab('nilai', 'Penilaian', 'star', 'pimpinan.penilaian'),
+                $tab('data', 'Data murid', 'users', 'pimpinan.data'),
+                $tab('akun', 'Akun', 'check', 'admin.akun'),
             ],
             'badges' => [],
         ];

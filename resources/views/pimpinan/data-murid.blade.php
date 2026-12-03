@@ -49,7 +49,15 @@
               <b>{{ $s->name }}</b>
               <span class="small muted">{{ $s->parentUser?->name }}</span>
             </div>
-            <a class="btn sm ghost" href="{{ route('pimpinan.data', ['edit' => $s->id]) }}">Edit</a>
+            <div style="display:flex;gap:6px;align-items:center">
+              <a class="btn sm ghost" href="{{ route('pimpinan.data', ['edit' => $s->id]) }}">Edit</a>
+              <form method="POST" action="{{ route('pimpinan.data.destroy', $s) }}"
+                    onsubmit="return confirm('Hapus {{ $s->name }}? Kehadiran, penjemputan, dan catatan pribadinya ikut terhapus.{{ $s->parentUser && $s->parentUser->children()->count() === 1 ? ' Akun orang tua '.$s->parentUser->name.' juga akan dihapus.' : '' }}')">
+                @csrf
+                @method('DELETE')
+                <button class="btn sm ghost" type="submit" style="color:var(--red)">Hapus</button>
+              </form>
+            </div>
           </div>
         @endif
       @endforeach
