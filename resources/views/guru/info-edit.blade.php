@@ -13,6 +13,11 @@
     </div>
   @endif
 
+  @php
+      $prefix = ($isLeader ?? false) ? 'pimpinan.info' : 'guru.info';
+      $back = $backRoute ?? 'guru.info';
+  @endphp
+
   @if ($post->photos->isNotEmpty())
     <div class="card">
       <b>Foto terlampir ({{ $post->photos->count() }})</b>
@@ -21,7 +26,7 @@
         @foreach ($post->photos as $photo)
           <div style="text-align:center">
             <img src="{{ $photo->url() }}" alt="Foto kegiatan" style="width:62px;height:62px;object-fit:cover;border-radius:10px;border:1.5px solid var(--line)">
-            <form method="POST" action="{{ route('guru.info.photo.destroy', $photo) }}"
+            <form method="POST" action="{{ route($prefix.'.photo.destroy', $photo) }}"
                   onsubmit="return confirm('Hapus foto ini?')">
               @csrf
               @method('DELETE')
@@ -34,7 +39,7 @@
   @endif
 
   <div class="card">
-    <form method="POST" action="{{ route('guru.info.update', $post) }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ route($prefix.'.update', $post) }}" enctype="multipart/form-data">
       @csrf
       @method('PATCH')
 
@@ -88,7 +93,7 @@
       @endif
 
       <div style="display:flex;gap:8px;margin-top:12px">
-        <a class="btn ghost" href="{{ route('guru.info') }}">Batal</a>
+        <a class="btn ghost" href="{{ route($back) }}">Batal</a>
         <button class="btn" type="submit" style="flex:1">Simpan perubahan</button>
       </div>
     </form>

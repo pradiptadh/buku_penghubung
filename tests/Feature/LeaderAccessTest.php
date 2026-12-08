@@ -108,6 +108,70 @@ class LeaderAccessTest extends TestCase
     }
 
     /**
+     * Pimpinan bisa mengedit info kelas mana pun — termasuk buatan guru —
+     * dan mengubahnya me-reset tanda baca ortu (paritas edit guru).
+     */
+    public function test_pimpinan_can_edit_any_post_and_signature_resets(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $kepala = User::where('email', 'pimpinan1@sekolah.test')->firstOrFail();
+        $post = Post::where('judul', 'Catatan untuk Maya')->firstOrFail(); // karya Ms. Sari, sudah ditandatangani
+        $this->assertNotNull($post->signed_at, 'prasyarat: sudah ditandatangani seeder');
+
+        $this->actingAs($kepala)
+            ->patch(route('pimpinan.info.update', $post), [
+                'target' => (string) $post->target_student_id,
+                'periode' => 'harian',
+                'kategori' => 'Perkembangan anak',
+                'judul' => 'Catatan untuk Maya (revisi pimpinan)',
+                'isi' => 'Diperbarui oleh pimpinan.',
+            ])
+            ->assertRedirect(route('pimpinan.aktivitas'));
+
+        $fresh = $post->fresh();
+        $this->assertSame('Catatan untuk Maya (revisi pimpinan)', $fresh->judul);
+        $this->assertNull($fresh->signed_at);
+        $this->assertNull($fresh->signed_by);
+    }
+
+    /**
+     * Pimpinan menghapus info buatan guru di kelas mana pun + fotonya.
+     */
+    public function test_pimpinan_can_delete_any_post(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        Storage::fake('public');
+
+        $kepala = User::where('email', 'pimpinan1@sekolah.test')->firstOrFail();
+        $post = Post::where('judul', 'like', '%International Day%')->firstOrFail(); // karya Ms. Sari, 3 foto
+
+        $this->actingAs($kepala)
+            ->delete(route('pimpinan.info.destroy', $post))
+            ->assertRedirect(route('pimpinan.aktivitas'));
+
+        $this->assertDatabaseMissing('posts', ['id' => $post->id]);
+        $this->assertSame(0, Post::where('id', $post->id)->with('photos')->first()?->photos->count() ?? 0);
+    }
+
+    /**
+     * Halaman Aktivitas pimpinan menampilkan tombol Edit & Hapus pada kartu info.
+     */
+    public function test_pimpinan_aktivitas_shows_edit_delete_buttons(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $kepala = User::where('email', 'pimpinan1@sekolah.test')->firstOrFail();
+
+        $this->actingAs($kepala)
+            ->get(route('pimpinan.aktivitas'))
+            ->assertOk()
+            ->assertSee('Edit')
+            ->assertSee('Hapus')
+            ->assertSee('/pimpinan/info/'.Post::firstOrFail()->id.'/edit');
+    }
+
+    /**
      * Guru tetap TIDAK boleh masuk area pimpinan.
      */
     public function test_guru_cannot_access_pimpinan_area(): void

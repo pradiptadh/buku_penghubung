@@ -82,6 +82,10 @@ Route::middleware(['auth', 'role:pimpinan,admin'])->prefix('pimpinan')->group(fu
     Route::get('/aktivitas', [PimpinanController::class, 'aktivitas'])->name('pimpinan.aktivitas');
     Route::get('/info/buat', [PostController::class, 'createForLeader'])->name('pimpinan.info.create');
     Route::post('/info', [PostController::class, 'storeForLeader'])->name('pimpinan.info.store');
+    Route::get('/info/{post}/edit', [PostController::class, 'edit'])->name('pimpinan.info.edit');
+    Route::match(['put', 'patch'], '/info/{post}', [PostController::class, 'update'])->name('pimpinan.info.update');
+    Route::delete('/info/{post}', [PostController::class, 'destroy'])->name('pimpinan.info.destroy');
+    Route::delete('/info/foto/{photo}', [PostController::class, 'destroyPhoto'])->name('pimpinan.info.photo.destroy');
     Route::get('/penilaian', [RatingController::class, 'index'])->name('pimpinan.penilaian');
     Route::post('/penilaian/{user}', [RatingController::class, 'store'])->name('pimpinan.penilaian.store');
     Route::get('/data-murid', [StudentController::class, 'index'])->name('pimpinan.data');

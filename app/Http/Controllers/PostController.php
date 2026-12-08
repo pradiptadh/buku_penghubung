@@ -94,16 +94,21 @@ class PostController extends Controller
     }
 
     /**
-     * Form edit info milik kelas guru ini.
+     * Form edit info — guru: kelasnya sendiri; pimpinan/admin: semua kelas.
      */
     public function edit(Post $post): View
     {
-        $class = $this->myClass();
-        abort_unless($post->class_id === $class->id, 404);
+        $this->authorizeManage($post);
 
         $post->load(['photos', 'target']);
+        $class = $post->class()->with('students')->firstOrFail();
 
-        return view('guru.info-edit', ['post' => $post, 'class' => $class]);
+        return view('guru.info-edit', [
+            'post' => $post,
+            'class' => $class,
+            'backRoute' => $this->manageBackRoute(),
+            'isLeader' => $this->isLeader(),
+        ]);
     }
 
     /**
@@ -112,9 +117,8 @@ class PostController extends Controller
      */
     public function update(Request $request, Post $post): RedirectResponse
     {
-        $teacher = Teacher::where('user_id', auth()->id())->firstOrFail();
-        abort_unless($post->class_id === $teacher->class_id, 404);
-        $studentIds = $teacher->class->students->pluck('id')->all();
+        $this->authorizeManage($post);
+        $studentIds = $post->class->students->pluck('id')->all();
 
         $data = $request->validate([
             'target' => ['required', Rule::in(array_merge(['all'], $studentIds))],
@@ -152,7 +156,7 @@ class PostController extends Controller
             ]);
         }
 
-        return redirect()->route('guru.info')->with('toast', 'Info diperbarui');
+        return redirect()->route($this->manageBackRoute())->with('toast', 'Info diperbarui');
     }
 
     /**
@@ -160,13 +164,12 @@ class PostController extends Controller
      */
     public function destroy(Post $post): RedirectResponse
     {
-        $teacher = Teacher::where('user_id', auth()->id())->firstOrFail();
-        abort_unless($post->class_id === $teacher->class_id, 404);
+        $this->authorizeManage($post);
 
         $post->photos->each(fn (PostPhoto $photo) => Storage::disk('public')->delete($photo->path));
         $post->delete();
 
-        return redirect()->route('guru.info')->with('toast', 'Info dihapus');
+        return redirect()->route($this->manageBackRoute())->with('toast', 'Info dihapus');
     }
 
     /**
@@ -174,8 +177,7 @@ class PostController extends Controller
      */
     public function destroyPhoto(PostPhoto $photo): RedirectResponse
     {
-        $teacher = Teacher::where('user_id', auth()->id())->firstOrFail();
-        abort_unless($photo->post->class_id === $teacher->class_id, 404);
+        $this->authorizeManage($photo->post);
 
         Storage::disk('public')->delete($photo->path);
         $photo->delete();
@@ -268,5 +270,31 @@ class PostController extends Controller
     {
         return Teacher::with('class.students')
             ->where('user_id', auth()->id())->firstOrFail()->class;
+    }
+
+    /**
+     * Pimpinan/admin boleh mengelola info semua kelas; guru hanya kelasnya.
+     */
+    private function isLeader(): bool
+    {
+        return in_array(auth()->user()->role, ['pimpinan', 'admin'], true);
+    }
+
+    private function authorizeManage(Post $post): void
+    {
+        if ($this->isLeader()) {
+            return;
+        }
+
+        $classId = Teacher::where('user_id', auth()->id())->value('class_id');
+        abort_unless($post->class_id === $classId, 404);
+    }
+
+    /**
+     * Rute kembali setelah edit/hapus: halaman Info guru atau Aktivitas pimpinan.
+     */
+    private function manageBackRoute(): string
+    {
+        return $this->isLeader() ? 'pimpinan.aktivitas' : 'guru.info';
     }
 }

@@ -70,10 +70,15 @@
         @endif
     @endif
 
-    @if ($ctx === 'guru')
+    @if ($ctx === 'guru' || $ctx === 'pimpinan')
+        @php
+            $isLeader = $ctx === 'pimpinan';
+            $editUrl = $isLeader ? route('pimpinan.info.edit', $post) : route('guru.info.edit', $post);
+            $destroyUrl = $isLeader ? route('pimpinan.info.destroy', $post) : route('guru.info.destroy', $post);
+        @endphp
         <div style="display:flex;gap:10px;margin-top:10px">
-            <a class="mini" href="{{ route('guru.info.edit', $post) }}">Edit</a>
-            <form method="POST" action="{{ route('guru.info.destroy', $post) }}"
+            <a class="mini" href="{{ $editUrl }}">Edit</a>
+            <form method="POST" action="{{ $destroyUrl }}"
                   onsubmit="return confirm('Hapus info ini? Foto ikut terhapus.')">
                 @csrf
                 @method('DELETE')
